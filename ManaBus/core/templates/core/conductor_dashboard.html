@@ -1,0 +1,167 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block title %}Conductor Dashboard{% endblock %}
+
+{% block content %}
+<style>
+  body {
+    background: radial-gradient(circle at top, #0f2027, #203a43, #2c5364);
+    color: #e9f7ff;
+    font-family: 'Inter', sans-serif;
+  }
+
+  h4, h5 {
+    color: #00d4ff;
+    font-weight: 700;
+    text-shadow: 0 0 10px rgba(0, 212, 255, 0.6);
+  }
+
+  .card, .list-group-item {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 18px;
+    backdrop-filter: blur(15px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+    color: white;
+  }
+
+  .list-group-item {
+    margin-bottom: 10px;
+    transition: 0.3s;
+  }
+  .list-group-item:hover {
+    background: rgba(0, 212, 255, 0.1);
+    transform: translateY(-3px);
+  }
+
+  .btn-primary {
+    background: linear-gradient(90deg, #00ffcc, #00d4ff);
+    border: none;
+    font-weight: 600;
+    border-radius: 10px;
+    transition: 0.3s;
+  }
+
+  .btn-primary:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 12px #00d4ff;
+  }
+
+  .btn-outline-secondary {
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    color: #fff;
+    border-radius: 10px;
+    transition: 0.3s;
+  }
+
+  .btn-outline-secondary:hover {
+    background: rgba(0, 212, 255, 0.2);
+    transform: translateY(-2px);
+  }
+
+  .btn-danger {
+    background: linear-gradient(90deg, #ff5f6d, #ffc371);
+    border: none;
+    font-weight: 600;
+    border-radius: 10px;
+  }
+
+  .alert-info {
+    background: rgba(0, 212, 255, 0.15);
+    color: #b9eaff;
+    border: none;
+    border-radius: 14px;
+  }
+
+  #map {
+    border: 2px solid rgba(0, 212, 255, 0.3);
+    border-radius: 14px;
+    box-shadow: 0 0 25px rgba(0, 212, 255, 0.2);
+  }
+
+  .small.text-muted {
+    color: #9fdfff !important;
+  }
+</style>
+
+<div class="row">
+  <!-- Sidebar: Bus List -->
+  <div class="col-md-4">
+    <h4 class="mb-3">🗂️ Buses</h4>
+    <div class="list-group">
+      {% for bus in buses %}
+        <div class="list-group-item d-flex justify-content-between align-items-center">
+          <div>
+            <strong>🚌 {{ bus.number }}</strong><br>
+            {% if bus.route %}
+              <small class="text-muted">{{ bus.route.name }}</small>
+            {% endif %}
+          </div>
+          <div>
+            <a href="{% url 'control_bus' bus.id %}" class="btn btn-sm btn-primary me-1">Take control</a>
+            <a href="{% url 'bus_detail' bus.id %}" class="btn btn-sm btn-outline-secondary">View</a>
+          </div>
+        </div>
+      {% empty %}
+        <div class="list-group-item text-center">No buses found 🚫</div>
+      {% endfor %}
+    </div>
+
+    <div class="mt-4">
+      <a href="{% url 'release_control' %}" class="btn btn-danger w-100">Release control 🚫</a>
+    </div>
+  </div>
+
+  <!-- Main Panel: Conductor Control -->
+  <div class="col-md-8">
+    <h4 class="mb-3">🚦 Conductor Control Panel</h4>
+
+    {% if controlled_bus %}
+      <div class="card mb-3">
+        <div class="card-body">
+          <h5>Currently controlling: 🚌 <span class="text-info">{{ controlled_bus.number }}</span></h5>
+          <p class="text-muted">
+            📍 Current Location: 
+            <strong>lat=<span id="curr-lat">{{ controlled_bus.current_lat|default:"(none)" }}</span></strong>,
+            <strong>lng=<span id="curr-lng">{{ controlled_bus.current_lng|default:"(none)" }}</span></strong>
+          </p>
+        </div>
+      </div>
+
+      <div id="map" style="height:520px; border-radius:14px;"></div>
+      <div class="mt-3">
+        <button id="center-btn" class="btn btn-sm btn-outline-secondary">🎯 Center Map on Bus</button>
+        <span class="small text-muted ms-3">
+          👉 Drag the marker to update live location (auto-syncs every move)
+        </span>
+      </div>
+
+    {% else %}
+      <div class="alert alert-info text-center mt-4">
+        🚫 You are not controlling any bus.<br>
+        Click <strong>“Take control”</strong> on a bus from the left list to begin managing its route.
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Leaflet -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<!-- Conductor JS -->
+<script src="{% static 'js/conductor.js' %}"></script>
+
+<!-- Init Conductor Script -->
+<script>
+  window.CONDUCTOR_CONFIG = {
+    controlledBus: {% if controlled_bus %}{{ controlled_bus.id }}{% else %}null{% endif %},
+    busLat: {% if controlled_bus and controlled_bus.current_lat %}{{ controlled_bus.current_lat }}{% else %}17.385044{% endif %},
+    busLng: {% if controlled_bus and controlled_bus.current_lng %}{{ controlled_bus.current_lng }}{% else %}78.486671{% endif %},
+    updateUrl: "{% url 'api_update_location' %}",
+    busLocationUrl: function(busId) { 
+      return "{% url 'api_bus_location' 999999 %}".replace("999999", busId); 
+    }
+  };
+</script>
+{% endblock %}

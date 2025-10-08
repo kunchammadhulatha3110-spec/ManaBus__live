@@ -1,0 +1,57 @@
+{% extends "core/base.html" %}
+{% block title %}My Bookings{% endblock %}
+
+{% block content %}
+<div class="container">
+  <h2 class="mb-4 fw-bold text-primary">My Bookings</h2>
+
+  {% if bookings %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle shadow-sm">
+        <thead class="table-dark">
+          <tr>
+            <th>Bus No.</th>
+            <th>Route</th>
+            <th>Journey Date</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for booking in bookings %}
+          <tr>
+            <td class="fw-semibold">{{ booking.bus.number }}</td>
+            <td>{{ booking.bus.route }}</td>
+            <td>{{ booking.journey_date|date:"M d, Y" }}</td>
+            <td>
+              {% if booking.status == "Active" %}
+                <span class="badge bg-success">Active</span>
+              {% elif booking.status == "Cancelled" %}
+                <span class="badge bg-danger">Cancelled</span>
+              {% else %}
+                <span class="badge bg-secondary">{{ booking.status }}</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if booking.id and booking.status != "Cancelled" %}
+                <a href="{% url 'cancel_booking' booking.id %}" 
+                   class="btn btn-sm btn-outline-danger">
+                  Cancel
+                </a>
+              {% else %}
+                <span class="text-muted">N/A</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="alert alert-info text-center shadow-sm">
+      🚍 You don’t have any bookings yet.  
+      <a href="{% url 'find_buses' %}" class="fw-bold text-decoration-none">Find a bus</a> to get started!
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

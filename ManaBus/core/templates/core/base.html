@@ -1,0 +1,179 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ManaBus — {% block title %}{% endblock %}</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+  <!-- Custom CSS -->
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      color: #fff;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Navbar */
+    .navbar {
+      background: rgba(0,0,0,0.4);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .navbar-brand {
+      font-weight: 700;
+      color: #00d4ff !important;
+      font-size: 1.3rem;
+      letter-spacing: 1px;
+    }
+
+    /* Sidebar */
+    .offcanvas {
+      background: rgba(15, 25, 35, 0.9);
+      backdrop-filter: blur(12px);
+      color: #fff;
+    }
+    .offcanvas .nav-link {
+      color: #cfd8dc;
+      transition: 0.3s;
+      border-radius: 6px;
+      margin: 4px 0;
+    }
+    .offcanvas .nav-link:hover {
+      background: rgba(0, 212, 255, 0.15);
+      color: #00d4ff;
+      transform: translateX(4px);
+    }
+
+    /* Cards */
+    .card {
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(15px);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: #fff;
+      transition: 0.3s;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    }
+
+    /* Buttons */
+    .btn-primary {
+      background: linear-gradient(90deg, #00d4ff, #007bff);
+      border: none;
+      transition: 0.3s;
+    }
+    .btn-primary:hover {
+      box-shadow: 0 0 12px #00d4ff;
+      transform: translateY(-2px);
+    }
+
+    .btn-outline-danger {
+      border-color: #ff4b5c;
+      color: #ff4b5c;
+    }
+    .btn-outline-danger:hover {
+      background: #ff4b5c;
+      color: #fff;
+    }
+
+    /* Footer */
+    footer {
+      background: rgba(0,0,0,0.3);
+      backdrop-filter: blur(8px);
+      color: #ccc;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+
+    /* Page transitions */
+    main {
+      animation: fadeIn 0.6s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+
+<body class="d-flex flex-column min-vh-100">
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-dark shadow-sm fixed-top">
+    <div class="container-fluid d-flex justify-content-between align-items-center">
+
+      <button class="btn btn-dark" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu">
+        <i class="bi bi-list fs-4"></i>
+      </button>
+
+      <a class="navbar-brand fw-bold" href="{% url 'dashboard' %}">
+        🚌 ManaBus
+      </a>
+
+      {% if user.is_authenticated %}
+        <form method="post" action="{% url 'logout' %}" class="m-0">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-outline-danger btn-sm">Logout</button>
+        </form>
+      {% else %}
+        <a href="{% url 'login_passenger' %}" class="btn btn-outline-light btn-sm">Login</a>
+      {% endif %}
+    </div>
+  </nav>
+
+  <!-- Sidebar -->
+  <div class="offcanvas offcanvas-start" tabindex="-1" id="sidebarMenu">
+    <div class="offcanvas-header border-bottom">
+      <h5 class="offcanvas-title">🚍 Navigation</h5>
+      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body">
+      <ul class="nav flex-column">
+        <li class="nav-item"><a class="nav-link" href="{% url 'dashboard' %}">🏠 Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'find_buses' %}">🚌 Find Buses</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'my_bookings' %}">📖 My Bookings</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'profile' %}">👤 Profile</a></li>
+        {% if user.role == "conductor" %}
+          <li class="nav-item"><a class="nav-link text-warning" href="{% url 'conductor_dashboard' %}">👨‍✈️ Conductor Dashboard</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="flex-fill container py-5" style="margin-top:70px;">
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer -->
+  <footer class="py-3 mt-auto text-center">
+    <div class="container small">
+      © 2025 <strong>ManaBus</strong> | Built for Smart Transport 🚀
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

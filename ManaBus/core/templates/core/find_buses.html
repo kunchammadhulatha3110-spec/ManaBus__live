@@ -1,0 +1,178 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block title %}Find Buses{% endblock %}
+
+{% block content %}
+<style>
+  /* === Glowing Search Page Theme === */
+  body {
+    background: radial-gradient(circle at top, #0f2027, #203a43, #2c5364);
+    color: white;
+  }
+
+  h2 {
+    color: #00d4ff;
+    font-weight: 700;
+    text-align: center;
+    text-shadow: 0 0 10px rgba(0, 212, 255, 0.6);
+  }
+
+  /* Search form container */
+  form {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 18px;
+    padding: 25px 15px;
+    backdrop-filter: blur(15px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+  }
+
+  .form-control-lg {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(0, 212, 255, 0.3);
+    color: white;
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 1.1rem;
+    transition: 0.3s;
+  }
+
+  .form-control-lg:focus {
+    border-color: #00d4ff;
+    box-shadow: 0 0 12px rgba(0, 212, 255, 0.6);
+    background: rgba(255, 255, 255, 0.15);
+    outline: none;
+  }
+
+  ::placeholder {
+    color: #ccc;
+  }
+
+  .btn-lg {
+    background: linear-gradient(90deg, #00d4ff, #007bff);
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    color: white;
+    transition: 0.3s;
+  }
+
+  .btn-lg:hover {
+    background: linear-gradient(90deg, #0090ff, #004cff);
+    transform: translateY(-2px);
+    box-shadow: 0 0 15px #00d4ff;
+  }
+
+  /* Bus list styling */
+  .list-group {
+    background: transparent;
+    margin-top: 1rem;
+  }
+
+  .list-group-item {
+    background: rgba(255, 255, 255, 0.07);
+    backdrop-filter: blur(12px);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px !important;
+    margin-bottom: 10px;
+    padding: 1rem;
+    transition: 0.3s;
+  }
+
+  .list-group-item:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 15px rgba(0, 212, 255, 0.4);
+    border-color: rgba(0, 212, 255, 0.5);
+  }
+
+  .list-group-item h5 {
+    color: #00d4ff;
+    font-weight: 600;
+  }
+
+  .btn-success {
+    background: linear-gradient(90deg, #00ffcc, #00d4ff);
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: 0.3s;
+  }
+
+  .btn-success:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 10px #00d4ff;
+  }
+
+  .alert-warning {
+    background: rgba(255, 230, 0, 0.1);
+    border: 1px solid rgba(255, 230, 0, 0.3);
+    color: #ffea70;
+    border-radius: 12px;
+  }
+</style>
+
+<div class="container">
+  <h2 class="mb-4 fw-bold">🔍 Find Your Bus</h2>
+
+  <!-- Search Form -->
+  <form method="get" class="row g-3 justify-content-center mb-4 shadow-lg">
+    <div class="col-md-4">
+      <input type="text" name="from_stop" id="from_stop"
+             class="form-control form-control-lg"
+             placeholder="🚏 From Stop"
+             value="{{ from_stop|default:'' }}">
+    </div>
+    <div class="col-md-4">
+      <input type="text" name="to_stop" id="to_stop"
+             class="form-control form-control-lg"
+             placeholder="🚏 To Stop"
+             value="{{ to_stop|default:'' }}">
+    </div>
+    <div class="col-md-2 d-grid">
+      <button type="submit" class="btn btn-lg">Search</button>
+    </div>
+  </form>
+
+  <!-- Search Results -->
+  {% if buses %}
+    <h4 class="mb-3 text-info">🚌 Available Buses</h4>
+    <div class="list-group">
+      {% for bus in buses %}
+        <div class="list-group-item d-flex justify-content-between align-items-center">
+          <div>
+            <h5 class="mb-1">Bus {{ bus.number }}</h5>
+            <p class="mb-1 text-muted">{{ bus.route.name }}</p>
+            <small>
+              Status: <strong>{{ bus.status }}</strong> |
+              Seats: {{ bus.seats_available }}/{{ bus.capacity }}
+            </small>
+          </div>
+          <a href="{% url 'bus_detail' bus.id %}" class="btn btn-success btn-sm">
+            View Details →
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+  {% elif from_stop and to_stop %}
+    <div class="alert alert-warning text-center mt-4">
+      ❌ No buses found between <strong>{{ from_stop }}</strong> and <strong>{{ to_stop }}</strong>.
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+<!-- jQuery UI Autocomplete -->
+<link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://code.jquery.com/ui/1.13.2/jquery-ui.js"></script>
+
+<script>
+$(function() {
+  $("#from_stop, #to_stop").autocomplete({
+    source: "{% url 'stop_autocomplete' %}",
+    minLength: 1,
+    delay: 150
+  });
+});
+</script>

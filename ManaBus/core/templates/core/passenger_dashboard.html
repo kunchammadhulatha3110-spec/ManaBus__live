@@ -1,0 +1,136 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block title %}Passenger Dashboard{% endblock %}
+
+{% block content %}
+<style>
+  /* === Neon Glassmorphic Passenger Dashboard === */
+  body {
+    background: radial-gradient(circle at top left, #0f2027, #203a43, #2c5364);
+    color: white;
+    font-family: 'Inter', sans-serif;
+  }
+
+  h2 {
+    font-weight: 800;
+    color: #00e0ff;
+    text-align: center;
+    margin-bottom: 2.5rem;
+    letter-spacing: 1px;
+    text-shadow: 0 0 15px rgba(0, 212, 255, 0.8);
+  }
+
+  .bus-card {
+    position: relative;
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 18px;
+    padding: 24px;
+    color: #fff;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.4);
+    transition: all 0.4s ease;
+    overflow: hidden;
+  }
+
+  .bus-card::before {
+    content: "";
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: conic-gradient(from 180deg, transparent, rgba(0,212,255,0.2), transparent);
+    animation: rotate 6s linear infinite;
+    z-index: 0;
+  }
+
+  @keyframes rotate {
+    100% { transform: rotate(360deg); }
+  }
+
+  .bus-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 50px rgba(0, 212, 255, 0.3);
+  }
+
+  .bus-card .content {
+    position: relative;
+    z-index: 2;
+  }
+
+  .bus-card h5 {
+    font-weight: 700;
+    color: #00e0ff;
+    text-shadow: 0 0 10px rgba(0, 212, 255, 0.6);
+  }
+
+  .bus-card p {
+    margin: 5px 0;
+    color: #d6f3ff;
+  }
+
+  .btn-view {
+    background: linear-gradient(90deg, #00d4ff, #007bff);
+    border: none;
+    border-radius: 8px;
+    padding: 8px 18px;
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-block;
+    transition: 0.3s ease-in-out;
+  }
+
+  .btn-view:hover {
+    background: linear-gradient(90deg, #00a2ff, #0057ff);
+    box-shadow: 0 0 15px #00d4ff;
+    transform: scale(1.06);
+  }
+
+  .bus-icon {
+    font-size: 1.6rem;
+    margin-right: 8px;
+  }
+
+  .no-bus {
+    color: #bbb;
+    text-align: center;
+    font-size: 1.2rem;
+    margin-top: 2.5rem;
+  }
+
+  /* subtle entrance animation */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .bus-card {
+    animation: fadeInUp 0.8s ease forwards;
+  }
+</style>
+
+<h2>🚌 Live Bus Dashboard</h2>
+
+<div class="row g-4 justify-content-center">
+  {% if buses %}
+    {% for bus in buses %}
+      <div class="col-md-4 col-sm-6">
+        <div class="bus-card">
+          <div class="content">
+            <h5><span class="bus-icon">🚍</span>Bus {{ bus.number }}</h5>
+            <p><strong>🛣️ Route:</strong> {{ bus.route.name|default:"Not assigned" }}</p>
+            <p><strong>📡 Status:</strong> {{ bus.status }}</p>
+            <p><strong>💺 Seats:</strong> {{ bus.seats_available }}/{{ bus.capacity }}</p>
+            <div class="text-center mt-3">
+              <a href="{% url 'bus_detail' bus.id %}" class="btn-view">View Details →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="no-bus">❌ No buses available at the moment. Check back soon!</div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,216 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block title %}Bus {{ bus.number }} Details{% endblock %}
+
+{% block content %}
+<style>
+  body {
+    background: radial-gradient(circle at top, #0f2027, #203a43, #2c5364);
+    color: white;
+    font-family: 'Inter', sans-serif;
+  }
+
+  h3, h5 {
+    color: #00d4ff;
+    font-weight: 700;
+    text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+  }
+
+  .card {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 18px;
+    backdrop-filter: blur(15px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+    color: white;
+  }
+
+  .list-group-item {
+    background: rgba(255, 255, 255, 0.05);
+    border: none;
+    color: white;
+    border-radius: 10px !important;
+  }
+
+  .list-group-item + .list-group-item {
+    margin-top: 5px;
+  }
+
+  .btn-success {
+    background: linear-gradient(90deg, #00ffcc, #00d4ff);
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    transition: 0.3s;
+  }
+
+  .btn-success:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 10px #00d4ff;
+  }
+
+  .btn-secondary {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #fff;
+    border-radius: 10px;
+    transition: 0.3s;
+  }
+
+  .btn-secondary:hover {
+    background: rgba(0, 212, 255, 0.2);
+    transform: translateY(-2px);
+  }
+
+  #map {
+    border: 2px solid rgba(0, 212, 255, 0.4);
+    border-radius: 14px;
+    box-shadow: 0 0 25px rgba(0, 212, 255, 0.2);
+  }
+</style>
+
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-md-10">
+
+      <!-- Bus Info -->
+      <div class="card shadow-sm mb-4">
+        <div class="card-body">
+          <h3 class="fw-bold mb-3">🚌 Bus {{ bus.number }}</h3>
+          <p class="text-info">
+            {% if bus.route %}{{ bus.route.name }}{% else %}No route assigned{% endif %}
+          </p>
+          <ul class="list-unstyled mb-3">
+            <li><strong>Status:</strong> <span class="text-warning">{{ bus.status }}</span></li>
+            <li><strong>Seats:</strong> {{ bus.seats_available }}/{{ bus.capacity }}</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Route Stops -->
+      {% if bus.route and bus.route.stops.count > 0 %}
+      <div class="card shadow-sm mb-4">
+        <div class="card-body">
+          <h5 class="fw-bold mb-3">📍 Route Stops</h5>
+          <ol class="list-group list-group-numbered">
+            {% for stop in bus.route.stops.all %}
+              <li class="list-group-item">{{ stop.name }}</li>
+            {% empty %}
+              <li class="list-group-item text-muted">No stops available</li>
+            {% endfor %}
+          </ol>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Map -->
+      <div class="card shadow-sm mb-4">
+        <div class="card-body">
+          <h5 class="fw-bold mb-3">📡 Live Location</h5>
+          <div id="map" style="height: 480px;"></div>
+          <div class="mt-2 small text-info">Updates every 4 seconds 🔄</div>
+        </div>
+      </div>
+
+      <!-- Booking Buttons -->
+      <form method="post" action="{% url 'book_bus' bus.id %}">
+        {% csrf_token %}
+        <button class="btn btn-success w-100 mb-3">✅ Confirm Booking</button>
+      </form>
+      <a href="{% url 'find_buses' %}" class="btn btn-secondary w-100">⬅ Back to Search</a>
+
+    </div>
+  </div>
+</div>
+
+<!-- Leaflet -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+function parseSafe(val, fallback) {
+  const n = parseFloat(String(val));
+  return Number.isFinite(n) ? n : fallback;
+}
+
+const INIT_LAT = parseSafe("{{ bus.current_lat|default:17.385044 }}", 17.385044);
+const INIT_LNG = parseSafe("{{ bus.current_lng|default:78.486671 }}", 78.486671);
+const BUS_ID = {{ bus.id }};
+
+let routeCoords = [];
+let stopInfo = [];
+{% if bus.route and bus.route.stops.count > 0 %}
+  {% for stop in bus.route.stops.all %}
+    routeCoords.push([ parseFloat("{{ stop.lat|default:17.385044 }}"), parseFloat("{{ stop.lng|default:78.486671 }}") ]);
+    stopInfo.push({ name: "{{ stop.name|escapejs }}", lat: parseFloat("{{ stop.lat|default:17.385044 }}"), lng: parseFloat("{{ stop.lng|default:78.486671 }}") });
+  {% endfor %}
+{% endif %}
+
+const map = L.map('map').setView([INIT_LAT, INIT_LNG], 13);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19,
+  attribution: '© OpenStreetMap contributors'
+}).addTo(map);
+
+let busIcon = null;
+try {
+  busIcon = L.icon({
+    iconUrl: "{% static 'icons/bus.png' %}",
+    iconSize: [36,36],
+    iconAnchor: [18,18]
+  });
+} catch (e) {
+  busIcon = null;
+}
+
+const busMarker = L.marker([INIT_LAT, INIT_LNG], busIcon ? {icon: busIcon} : {}).addTo(map)
+  .bindPopup("🚌 Bus {{ bus.number }}")
+  .openPopup();
+
+if (routeCoords.length > 0) {
+  const polyline = L.polyline(routeCoords, { color: '#00d4ff', weight: 4, opacity: 0.8 }).addTo(map);
+  map.fitBounds(polyline.getBounds(), { padding: [30,30] });
+
+  stopInfo.forEach((s, idx) => {
+    L.circleMarker([s.lat, s.lng], {
+      radius: 5,
+      color: '#ff4d4f',
+      fillColor: '#fff',
+      fillOpacity: 0.9
+    }).addTo(map).bindPopup(`<strong>${s.name}</strong><br>Stop #${idx+1}`);
+  });
+} else {
+  map.setView([INIT_LAT, INIT_LNG], 13);
+}
+
+function animateMarkerTo(marker, toLat, toLng, durationMs=800) {
+  const from = marker.getLatLng();
+  const frames = Math.round(durationMs / 40);
+  let i = 0;
+  const latStep = (toLat - from.lat) / frames;
+  const lngStep = (toLng - from.lng) / frames;
+  const iv = setInterval(() => {
+    i++;
+    marker.setLatLng([from.lat + latStep * i, from.lng + lngStep * i]);
+    if (i >= frames) clearInterval(iv);
+  }, 40);
+}
+
+function pollBusLocation() {
+  fetch("{% url 'api_bus_location' bus.id %}", { credentials: 'same-origin' })
+    .then(r => r.json())
+    .then(data => {
+      if (data.lat && data.lng) {
+        const nlat = parseFloat(data.lat);
+        const nlng = parseFloat(data.lng);
+        animateMarkerTo(busMarker, nlat, nlng, 800);
+        const bounds = map.getBounds();
+        if (!bounds.contains([nlat, nlng])) map.panTo([nlat, nlng]);
+      }
+    }).catch(() => {});
+}
+
+setTimeout(pollBusLocation, 1200);
+setInterval(pollBusLocation, 4000);
+</script>
+{% endblock %}

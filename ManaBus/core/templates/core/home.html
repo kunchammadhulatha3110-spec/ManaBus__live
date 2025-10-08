@@ -1,0 +1,211 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ManaBus — Choose Your Role</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Style -->
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #0f2027, #203a43, #2c5364);
+      color: white;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Floating gradient circles */
+    .background::before, .background::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.6;
+      animation: float 10s infinite alternate;
+    }
+    .background::before {
+      width: 400px;
+      height: 400px;
+      top: -80px;
+      left: -80px;
+      background: #00d4ff;
+    }
+    .background::after {
+      width: 500px;
+      height: 500px;
+      bottom: -100px;
+      right: -100px;
+      background: #007bff;
+      animation-delay: 3s;
+    }
+
+    @keyframes float {
+      from { transform: translateY(0px); }
+      to { transform: translateY(30px); }
+    }
+
+    .container {
+      z-index: 2;
+      text-align: center;
+      backdrop-filter: blur(20px);
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 50px 30px;
+      border-radius: 20px;
+      width: 90%;
+      max-width: 850px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+      animation: fadeIn 1s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .header img.logo {
+      width: 90px;
+      margin-bottom: 15px;
+      filter: drop-shadow(0 0 10px #00d4ff);
+    }
+
+    .header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #00d4ff;
+      margin-bottom: 5px;
+    }
+
+    .header p {
+      color: #bbb;
+      font-size: 1rem;
+      margin-bottom: 40px;
+    }
+
+    .roles {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      flex-wrap: wrap;
+    }
+
+    .role-card {
+      background: rgba(255,255,255,0.12);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 18px;
+      text-decoration: none;
+      color: white;
+      width: 300px;
+      padding: 30px 20px;
+      transition: all 0.4s ease;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+
+    .role-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 15px 40px rgba(0, 212, 255, 0.3);
+      background: rgba(0, 212, 255, 0.15);
+    }
+
+    .role-card .icon-wrapper img {
+      width: 90px;
+      margin-bottom: 15px;
+      filter: drop-shadow(0 0 12px #00d4ff);
+    }
+
+    .role-card h2 {
+      font-size: 1.3rem;
+      margin-bottom: 8px;
+      color: #00d4ff;
+    }
+
+    .role-card p {
+      font-size: 0.95rem;
+      color: #ccc;
+    }
+
+    .back-btn {
+      margin-top: 30px;
+      text-align: center;
+    }
+
+    .back-btn a {
+      color: #00d4ff;
+      text-decoration: none;
+      font-weight: 500;
+      transition: 0.3s;
+    }
+
+    .back-btn a:hover {
+      color: #fff;
+      text-shadow: 0 0 10px #00d4ff;
+    }
+
+    @media (max-width: 768px) {
+      .roles {
+        flex-direction: column;
+        align-items: center;
+      }
+      .role-card {
+        width: 85%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="background"></div>
+
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <img src="{% static 'assets/location logo1.png' %}" alt="ManaBus Logo" class="logo">
+      <h1>Welcome to ManaBus</h1>
+      <p>Choose your role to begin your journey</p>
+    </div>
+
+    <!-- Role Cards -->
+    <div class="roles">
+      <!-- Passenger -->
+      <a href="{% url 'login_passenger' %}" class="role-card passenger">
+        <div class="icon-wrapper">
+          <img src="{% static 'assets/passenger logo11.png' %}" alt="Passenger">
+        </div>
+        <h2>Passenger</h2>
+        <p>Book tickets, track buses & enjoy a smart travel experience.</p>
+      </a>
+
+      <!-- Conductor -->
+      <a href="{% url 'login_conductor' %}" class="role-card conductor">
+        <div class="icon-wrapper">
+          <img src="{% static 'assets/conductor.png' %}" alt="Conductor">
+        </div>
+        <h2>Conductor</h2>
+        <p>Update bus location, manage routes & assist passengers.</p>
+      </a>
+    </div>
+
+    <div class="back-btn">
+      <a href="/">⬅ Back to Home</a>
+    </div>
+  </div>
+</body>
+</html>
