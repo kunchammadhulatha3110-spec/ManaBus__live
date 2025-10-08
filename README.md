@@ -54,7 +54,7 @@ ManaBus provides real-time bus tracking, live seat availability updates, and an 
 
 ## 📹 Demonstration Video
 
-https://drive.google.com/file/d/1ldDBhC6PiDHplowQAdssSEZO0mMDqrE4/view?usp=drive_link
+https://drive.google.com/file/d/1ldDBhC6PiDHplowQAdssSEZO0mMDqrE4/view?usp=sharing
 
 ---
 
